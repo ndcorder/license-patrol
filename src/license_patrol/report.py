@@ -126,8 +126,6 @@ def render_spdx(result: ScanResult, project_name: str = "project") -> str:
             f"SPDXID: SPDXRef-Package-{project_name}",
             "PackageDownloadLocation: NOASSERTION",
             "FilesAnalyzed: false",
-            "PackageVerificationCode: d6a770ba38583ed4bb4525bd96e50461655d2758"
-            " (excludes: ./exclude.awk)",
             "",
         ]
     )

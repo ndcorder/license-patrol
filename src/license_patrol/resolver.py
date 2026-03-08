@@ -3,14 +3,10 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
 
 import httpx
 
 from license_patrol.models import Dependency, Ecosystem
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -194,14 +190,19 @@ RESOLVERS = {
 
 async def resolve_licenses(dependencies: list[Dependency]) -> list[Dependency]:
     """Resolve licenses for all dependencies that don't already have one."""
+    import asyncio
+
     to_resolve = [d for d in dependencies if not d.license_id]
     if not to_resolve:
         return dependencies
 
     async with httpx.AsyncClient(timeout=15.0) as client:
+        tasks = []
         for dep in to_resolve:
             resolver = RESOLVERS.get(dep.ecosystem)
             if resolver:
-                await resolver(dep, client)
+                tasks.append(resolver(dep, client))
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     return dependencies

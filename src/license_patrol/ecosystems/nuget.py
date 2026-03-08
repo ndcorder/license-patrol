@@ -60,9 +60,9 @@ class NuGetPlugin:
         """Parse a .csproj file for PackageReference elements."""
         deps = []
         content = path.read_text(encoding="utf-8")
-        # Simple regex parse — avoid heavy XML deps
+        # Simple regex parse — handles multiline attributes
         pattern = r'<PackageReference\s+Include="([^"]+)"\s+Version="([^"]+)"'
-        for match in re.finditer(pattern, content):
+        for match in re.finditer(pattern, content, re.DOTALL):
             name = match.group(1)
             version = match.group(2)
             deps.append(

@@ -8,7 +8,7 @@ from license_patrol.models import Dependency, Policy, PolicyVerdict
 
 
 def evaluate_policy(dependencies: list[Dependency], policy: Policy) -> list[Dependency]:
-    """Evaluate each dependency against the policy and set its verdict."""
+    """Evaluate each dependency against the policy and set its verdict (mutates in-place)."""
     for dep in dependencies:
         # Check overrides first
         if dep.name in policy.overrides:
@@ -46,11 +46,6 @@ def _match_license(license_id: str, policy: Policy) -> PolicyVerdict:
 
 
 def _matches_any(license_id: str, patterns: list[str]) -> bool:
-    """Check if a license identifier matches any of the given patterns."""
-    for pattern in patterns:
-        if fnmatch.fnmatch(license_id, pattern):
-            return True
-        # Also check case-insensitively
-        if fnmatch.fnmatch(license_id.lower(), pattern.lower()):
-            return True
-    return False
+    """Check if a license identifier matches any of the given patterns (case-insensitive)."""
+    lower_id = license_id.lower()
+    return any(fnmatch.fnmatch(lower_id, p.lower()) for p in patterns)

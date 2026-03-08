@@ -92,9 +92,12 @@ def scan_cmd(
         raise typer.Exit(0)
 
     # Render output
-    # Render output
     project_name = Path(project_dir).name
     if format == "table":
+        if output:
+            rendered = render_json(result)
+            Path(output).write_text(rendered, encoding="utf-8")
+            console.print(f"[green]Report written to {output} (as JSON)[/green]")
         render_table(result, console)
     elif format in ("json", "csv", "spdx", "cyclonedx"):
         rendered = _render_format(result, format, project_name)
