@@ -39,20 +39,20 @@ def test_init_already_exists(tmp_path: Path):
 
 
 def test_scan_empty_project(tmp_path: Path):
-    result = runner.invoke(app, ["scan-cmd", str(tmp_path), "--skip-resolve"])
+    result = runner.invoke(app, ["scan", str(tmp_path), "--skip-resolve"])
     assert result.exit_code == 0
     assert "No dependencies" in result.output
 
 
 def test_scan_python_project(python_project: Path):
-    result = runner.invoke(app, ["scan-cmd", str(python_project), "--skip-resolve"])
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve"])
     # Should find deps (all UNKNOWN since no policy)
     assert result.exit_code == 0
 
 
 def test_scan_json_format(python_project: Path):
     result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "--format", "json"]
+        app, ["scan", str(python_project), "--skip-resolve", "--format", "json"]
     )
     assert result.exit_code == 0
     data = json.loads(result.output)
@@ -61,7 +61,7 @@ def test_scan_json_format(python_project: Path):
 
 def test_scan_csv_format(python_project: Path):
     result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "--format", "csv"]
+        app, ["scan", str(python_project), "--skip-resolve", "--format", "csv"]
     )
     assert result.exit_code == 0
     assert "name,version,ecosystem,license,verdict" in result.output
@@ -72,7 +72,7 @@ def test_scan_with_policy_violation(python_project: Path):
     config = python_project / CONFIG_FILENAME
     config.write_text('[policy]\ndeny = ["*"]\n')
 
-    result = runner.invoke(app, ["scan-cmd", str(python_project), "--skip-resolve"])
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve"])
     # All deps are UNKNOWN (no license resolved), so deny=["*"] won't match UNKNOWN
     # They'll be UNKNOWN verdict, which doesn't cause exit code 1
     assert result.exit_code == 0
@@ -83,7 +83,7 @@ def test_scan_output_file(python_project: Path, tmp_path: Path):
     result = runner.invoke(
         app,
         [
-            "scan-cmd",
+            "scan",
             str(python_project),
             "--skip-resolve",
             "--format",
@@ -117,7 +117,7 @@ def test_report_cyclonedx(python_project: Path):
 
 def test_scan_unknown_format(python_project: Path):
     result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "--format", "xml"]
+        app, ["scan", str(python_project), "--skip-resolve", "--format", "xml"]
     )
     assert result.exit_code == 2
 
@@ -129,15 +129,13 @@ def test_no_args():
 
 
 def test_scan_with_ecosystems_flag(python_project: Path):
-    result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "-e", "py"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "-e", "py"])
     assert result.exit_code == 0
 
 
 def test_scan_with_unknown_ecosystem(python_project: Path):
     result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "-e", "invalid"]
+        app, ["scan", str(python_project), "--skip-resolve", "-e", "invalid"]
     )
     # Unknown ecosystem produces warning and finds no deps
     assert result.exit_code == 0
@@ -145,7 +143,7 @@ def test_scan_with_unknown_ecosystem(python_project: Path):
 
 def test_scan_spdx_format(python_project: Path):
     result = runner.invoke(
-        app, ["scan-cmd", str(python_project), "--skip-resolve", "--format", "spdx"]
+        app, ["scan", str(python_project), "--skip-resolve", "--format", "spdx"]
     )
     assert result.exit_code == 0
     assert "SPDXVersion" in result.output
@@ -154,7 +152,7 @@ def test_scan_spdx_format(python_project: Path):
 def test_scan_cyclonedx_format(python_project: Path):
     result = runner.invoke(
         app,
-        ["scan-cmd", str(python_project), "--skip-resolve", "--format", "cyclonedx"],
+        ["scan", str(python_project), "--skip-resolve", "--format", "cyclonedx"],
     )
     assert result.exit_code == 0
     data = json.loads(result.output)
@@ -197,9 +195,7 @@ def test_report_output_file(python_project: Path, tmp_path: Path):
 
 
 def test_report_empty_project(tmp_path: Path):
-    result = runner.invoke(
-        app, ["report", str(tmp_path), "--skip-resolve", "--format", "spdx"]
-    )
+    result = runner.invoke(app, ["report", str(tmp_path), "--skip-resolve", "--format", "spdx"])
     assert result.exit_code == 0
     assert "No dependencies" in result.output
 
@@ -214,6 +210,6 @@ def test_report_unknown_format(python_project: Path):
 def test_scan_with_strict_policy(python_project: Path):
     result = runner.invoke(
         app,
-        ["scan-cmd", str(python_project), "--skip-resolve", "-p", "strict"],
+        ["scan", str(python_project), "--skip-resolve", "-p", "strict"],
     )
     assert result.exit_code == 0

@@ -58,7 +58,7 @@ def _parse_ecosystems(value: str | None) -> list[Ecosystem] | None:
     return ecosystems or None
 
 
-@app.command()
+@app.command(name="scan")
 def scan_cmd(
     path: str = typer.Argument(".", help="Project directory to scan"),
     ecosystems: str | None = typer.Option(
