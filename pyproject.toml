@@ -1,0 +1,66 @@
+[project]
+name = "license-patrol"
+version = "0.1.0"
+description = "Scan dependencies across any language for license compliance — free, fast, and CI-ready."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Nicolas Corder", email = "nicolas@go-redrock.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "httpx",
+    "rich",
+    "typer",
+    "spdx-tools",
+    "cyclonedx-python-lib>=7.0.0",
+    "tomli ; python_full_version < '3.11'",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+license-patrol = "license_patrol.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/nicolascorder/license-patrol"
+Repository = "https://github.com/nicolascorder/license-patrol"
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short -q"
+
+[tool.coverage.run]
+source = ["license_patrol"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.15.5",
+]
