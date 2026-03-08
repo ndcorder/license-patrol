@@ -1,0 +1,8 @@
+- id: license-patrol
+  name: license-patrol
+  description: Check dependency licenses against policy
+  entry: license-patrol scan --skip-resolve
+  language: python
+  always_run: true
+  pass_filenames: false
+  types: [file]

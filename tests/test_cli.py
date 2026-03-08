@@ -51,18 +51,14 @@ def test_scan_python_project(python_project: Path):
 
 
 def test_scan_json_format(python_project: Path):
-    result = runner.invoke(
-        app, ["scan", str(python_project), "--skip-resolve", "--format", "json"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "--format", "json"])
     assert result.exit_code == 0
     data = json.loads(result.output)
     assert "dependencies" in data
 
 
 def test_scan_csv_format(python_project: Path):
-    result = runner.invoke(
-        app, ["scan", str(python_project), "--skip-resolve", "--format", "csv"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "--format", "csv"])
     assert result.exit_code == 0
     assert "name,version,ecosystem,license,verdict" in result.output
 
@@ -116,9 +112,7 @@ def test_report_cyclonedx(python_project: Path):
 
 
 def test_scan_unknown_format(python_project: Path):
-    result = runner.invoke(
-        app, ["scan", str(python_project), "--skip-resolve", "--format", "xml"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "--format", "xml"])
     assert result.exit_code == 2
 
 
@@ -134,17 +128,13 @@ def test_scan_with_ecosystems_flag(python_project: Path):
 
 
 def test_scan_with_unknown_ecosystem(python_project: Path):
-    result = runner.invoke(
-        app, ["scan", str(python_project), "--skip-resolve", "-e", "invalid"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "-e", "invalid"])
     # Unknown ecosystem produces warning and finds no deps
     assert result.exit_code == 0
 
 
 def test_scan_spdx_format(python_project: Path):
-    result = runner.invoke(
-        app, ["scan", str(python_project), "--skip-resolve", "--format", "spdx"]
-    )
+    result = runner.invoke(app, ["scan", str(python_project), "--skip-resolve", "--format", "spdx"])
     assert result.exit_code == 0
     assert "SPDXVersion" in result.output
 
