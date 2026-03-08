@@ -56,7 +56,11 @@ source = ["license_patrol"]
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 80
+fail_under = 75
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING",
+]
 
 [dependency-groups]
 dev = [

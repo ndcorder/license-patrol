@@ -148,7 +148,10 @@ async def resolve_packagist_license(dep: Dependency, client: httpx.AsyncClient) 
             data = resp.json()
             packages = data.get("packages", {}).get(dep.name, [])
             for pkg in packages:
-                if pkg.get("version") == dep.version or pkg.get("version_normalized") == dep.version:
+                if (
+                    pkg.get("version") == dep.version
+                    or pkg.get("version_normalized") == dep.version
+                ):
                     licenses = pkg.get("license", [])
                     if licenses:
                         dep.license_id = normalize_license(licenses[0])

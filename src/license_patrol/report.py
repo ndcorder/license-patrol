@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from rich.console import Console
 from rich.table import Table
 
-from license_patrol.models import Dependency, PolicyVerdict, ScanResult
+from license_patrol.models import PolicyVerdict, ScanResult
 
 VERDICT_COLORS = {
     PolicyVerdict.ALLOW: "green",
@@ -97,7 +97,9 @@ def render_csv(result: ScanResult) -> str:
     writer = csv.writer(output)
     writer.writerow(["name", "version", "ecosystem", "license", "verdict"])
     for dep in result.dependencies:
-        writer.writerow([dep.name, dep.version, dep.ecosystem.value, dep.display_license, dep.verdict.value])
+        writer.writerow(
+            [dep.name, dep.version, dep.ecosystem.value, dep.display_license, dep.verdict.value]
+        )
     return output.getvalue()
 
 
@@ -109,39 +111,45 @@ def render_spdx(result: ScanResult, project_name: str = "project") -> str:
     lines = [
         "SPDXVersion: SPDX-2.3",
         "DataLicense: CC0-1.0",
-        f"SPDXID: SPDXRef-DOCUMENT",
+        "SPDXID: SPDXRef-DOCUMENT",
         f"DocumentName: {project_name}",
         f"DocumentNamespace: {doc_namespace}",
-        f"Creator: Tool: license-patrol",
+        "Creator: Tool: license-patrol",
         f"Created: {now}",
         "",
     ]
 
     # Document describes the project package
-    lines.extend([
-        f"PackageName: {project_name}",
-        f"SPDXID: SPDXRef-Package-{project_name}",
-        "PackageDownloadLocation: NOASSERTION",
-        "FilesAnalyzed: false",
-        "PackageVerificationCode: d6a770ba38583ed4bb4525bd96e50461655d2758 (excludes: ./exclude.awk)",
-        "",
-    ])
+    lines.extend(
+        [
+            f"PackageName: {project_name}",
+            f"SPDXID: SPDXRef-Package-{project_name}",
+            "PackageDownloadLocation: NOASSERTION",
+            "FilesAnalyzed: false",
+            "PackageVerificationCode: d6a770ba38583ed4bb4525bd96e50461655d2758"
+            " (excludes: ./exclude.awk)",
+            "",
+        ]
+    )
 
     for i, dep in enumerate(result.dependencies):
         spdx_id = f"SPDXRef-Package-{i}"
         license_str = dep.license_id or "NOASSERTION"
-        lines.extend([
-            f"PackageName: {dep.name}",
-            f"SPDXID: {spdx_id}",
-            f"PackageVersion: {dep.version}",
-            "PackageDownloadLocation: NOASSERTION",
-            "FilesAnalyzed: false",
-            f"PackageLicenseConcluded: {license_str}",
-            f"PackageLicenseDeclared: {license_str}",
-            "PackageCopyrightText: NOASSERTION",
-            f"ExternalRef: PACKAGE-MANAGER purl pkg:{dep.ecosystem.value}/{dep.name}@{dep.version}",
-            "",
-        ])
+        lines.extend(
+            [
+                f"PackageName: {dep.name}",
+                f"SPDXID: {spdx_id}",
+                f"PackageVersion: {dep.version}",
+                "PackageDownloadLocation: NOASSERTION",
+                "FilesAnalyzed: false",
+                f"PackageLicenseConcluded: {license_str}",
+                f"PackageLicenseDeclared: {license_str}",
+                "PackageCopyrightText: NOASSERTION",
+                "ExternalRef: PACKAGE-MANAGER purl"
+                f" pkg:{dep.ecosystem.value}/{dep.name}@{dep.version}",
+                "",
+            ]
+        )
 
     return "\n".join(lines)
 

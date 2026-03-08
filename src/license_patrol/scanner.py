@@ -1,4 +1,4 @@
-"""Main scanner that orchestrates ecosystem detection, dependency discovery, and license resolution."""
+"""Main scanner: detect ecosystems, discover deps, resolve licenses, evaluate policy."""
 
 from __future__ import annotations
 
